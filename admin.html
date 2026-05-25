@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard — Custo TM</title>
+  <!-- No link in navbar — this page is not public -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <style>
+    body { background: var(--bg-primary); }
+
+    /* Login gate */
+    #admin-gate {
+      min-height: 100vh; display: flex; align-items: center;
+      justify-content: center; padding: 24px;
+      background: radial-gradient(ellipse at 50% 20%, rgba(232,93,4,0.1) 0%, transparent 60%);
+    }
+    .gate-card {
+      width: 100%; max-width: 380px; background: var(--bg-card);
+      border: 1px solid var(--border-color); border-radius: var(--radius-xl); padding: 40px;
+      text-align: center;
+    }
+    .gate-card h2 { margin: 16px 0 6px; }
+    .gate-card p { color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 28px; }
+
+    /* Dashboard */
+    #admin-dashboard { display: none; min-height: 100vh; }
+
+    .admin-topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(8,8,8,0.95); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 24px; height: 60px; display: flex;
+      align-items: center; justify-content: space-between;
+    }
+    [data-theme="light"] .admin-topbar { background: rgba(245,245,245,0.95); }
+    .admin-topbar-logo { font-size: 1.1rem; font-weight: 900; }
+    .admin-nav { display: flex; gap: 4px; }
+    .admin-nav-btn {
+      padding: 7px 14px; border: none; border-radius: var(--radius-full);
+      background: transparent; color: var(--text-secondary);
+      font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: var(--transition);
+    }
+    .admin-nav-btn:hover, .admin-nav-btn.active { background: var(--bg-card); color: var(--text-primary); }
+    .admin-nav-btn.active { color: var(--orange); }
+
+    .admin-body { padding: 28px 32px; max-width: 1200px; margin: 0 auto; }
+
+    /* Stat cards */
+    .stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+    .stat-card {
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg); padding: 20px 24px;
+    }
+    .stat-card-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 8px; }
+    .stat-card-value { font-size: 2rem; font-weight: 800; color: var(--orange); line-height: 1; }
+    .stat-card-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+
+    /* Section tabs */
+    .section-panel { display: none; }
+    .section-panel.active { display: block; }
+
+    /* Table */
+    .data-table-wrapper { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--border-color); }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .data-table th {
+      background: var(--bg-secondary); padding: 12px 16px; text-align: left;
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--text-muted); border-bottom: 1px solid var(--border-color); white-space: nowrap;
+    }
+    .data-table td {
+      padding: 13px 16px; border-bottom: 1px solid var(--border-color);
+      color: var(--text-primary); vertical-align: middle;
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: var(--bg-card-hover); }
+    .data-table td.muted { color: var(--text-secondary); }
+
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px;
+      border-radius: var(--radius-full); font-size: 0.72rem; font-weight: 700;
+    }
+    .status-confirmed { background: rgba(34,197,94,0.12); color: #22c55e; }
+    .status-pending { background: rgba(245,158,11,0.12); color: #f59e0b; }
+    .status-cancelled { background: rgba(239,68,68,0.12); color: #ef4444; }
+
+    .order-expand-btn {
+      background: none; border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+      padding: 4px 10px; font-size: 0.75rem; cursor: pointer; color: var(--text-secondary);
+      transition: var(--transition);
+    }
+    .order-expand-btn:hover { border-color: var(--orange); color: var(--orange); }
+
+    .order-detail-row { display: none; }
+    .order-detail-row.open { display: table-row; }
+    .order-detail-cell {
+      background: var(--bg-secondary); padding: 16px 24px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .order-detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .detail-block label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 3px; }
+    .detail-block span { font-size: 0.875rem; color: var(--text-primary); }
+    .items-list { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .item-row {
+      display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+      background: var(--bg-card); border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+    }
+
+    /* Search / filter bar */
+    .table-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .table-toolbar h3 { font-size: 1rem; font-weight: 700; }
+    .toolbar-right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .search-input {
+      padding: 8px 14px; background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: var(--radius-full); color: var(--text-primary); font-size: 0.85rem;
+      outline: none; transition: var(--transition); width: 200px;
+    }
+    .search-input:focus { border-color: var(--orange); }
+    .filter-select {
+      padding: 8px 14px; background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: var(--radius-full); color: var(--text-primary); font-size: 0.85rem;
+      outline: none; cursor: pointer;
+    }
+
+    /* Empty state */
+    .empty-state { text-align: center; padding: 48px 24px; color: var(--text-muted); }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+    .empty-state p { font-size: 0.875rem; }
+
+    /* EmailJS setup banner */
+    .setup-banner {
+      background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.3);
+      border-radius: var(--radius-lg); padding: 16px 20px; margin-bottom: 24px;
+      display: flex; align-items: flex-start; gap: 12px;
+    }
+    .setup-banner-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
+    .setup-banner h4 { font-size: 0.9rem; font-weight: 700; color: #f59e0b; margin-bottom: 4px; }
+    .setup-banner p { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6; }
+    .setup-banner a { color: var(--orange); text-decoration: underline; }
+
+    /* Settings panel */
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .settings-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 24px; }
+    .settings-card h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 16px; }
+    .config-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .config-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .config-input {
+      padding: 9px 13px; background: var(--bg-secondary); border: 1px solid var(--border-color);
+      border-radius: var(--radius); color: var(--text-primary); font-size: 0.85rem;
+      outline: none; transition: var(--transition); font-family: monospace;
+    }
+    .config-input:focus { border-color: var(--orange); }
+    .config-status { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 600; }
+    .config-status.ok { color: var(--success); }
+    .config-status.missing { color: var(--warning); }
+
+    @media (max-width: 900px) {
+      .stat-cards { grid-template-columns: 1fr 1fr; }
+      .order-detail-grid { grid-template-columns: 1fr 1fr; }
+      .settings-grid { grid-template-columns: 1fr; }
+      .admin-body { padding: 16px; }
+    }
+    @media (max-width: 600px) {
+      .stat-cards { grid-template-columns: 1fr 1fr; }
+      .admin-nav-btn span { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Login Gate ── -->
+<div id="admin-gate">
+  <div class="gate-card">
+    <div style="font-size:2.5rem">🔐</div>
+    <h2>Custo TM Admin</h2>
+    <p>Owner access only. Enter your admin password to continue.</p>
+    <form id="gate-form" onsubmit="gateLogin(event)" novalidate>
+      <div class="form-group" style="text-align:left">
+        <label class="form-label">Admin Password</label>
+        <div class="input-password-wrapper">
+          <input class="form-input" type="password" id="gate-pwd" placeholder="Enter password" required autocomplete="current-password"/>
+          <button type="button" class="password-toggle" onclick="this.previousElementSibling.type = this.previousElementSibling.type==='password'?'text':'password'">👁</button>
+        </div>
+        <div class="form-error" id="gate-err" style="display:none;margin-top:6px"></div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:13px" id="gate-btn">Enter Dashboard</button>
+    </form>
+    <div id="setup-first-pwd" style="display:none;margin-top:20px;padding-top:20px;border-top:1px solid var(--border-color)">
+      <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:12px">First time? Set your admin password:</p>
+      <form onsubmit="setupPassword(event)">
+        <div class="form-group" style="text-align:left">
+          <label class="form-label">New Password (min. 8 chars)</label>
+          <input class="form-input" type="password" id="setup-pwd" placeholder="Choose a strong password" required/>
+        </div>
+        <button type="submit" class="btn btn-outline" style="width:100%;padding:11px">Set Password</button>
+      </form>
+    </div>
+    <div style="margin-top:16px">
+      <button class="theme-toggle" onclick="UI.toggleTheme()" style="margin:0 auto"><span class="theme-icon">☀️</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Admin Dashboard ── -->
+<div id="admin-dashboard">
+  <div class="admin-topbar">
+    <div class="admin-topbar-logo">
+      Custo<span class="logo-accent">TM</span>
+      <span style="font-size:0.7rem;font-weight:600;color:var(--text-muted);margin-left:6px">Admin</span>
+    </div>
+    <nav class="admin-nav">
+      <button class="admin-nav-btn active" onclick="showSection('overview',this)">📊 <span>Overview</span></button>
+      <button class="admin-nav-btn" onclick="showSection('orders',this)">📦 <span>Orders</span></button>
+      <button class="admin-nav-btn" onclick="showSection('users',this)">👥 <span>Users</span></button>
+      <button class="admin-nav-btn" onclick="showSection('contacts',this)">📨 <span>Messages</span></button>
+      <button class="admin-nav-btn" onclick="showSection('settings',this)">⚙️ <span>Settings</span></button>
+    </nav>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="theme-toggle" onclick="UI.toggleTheme()"><span class="theme-icon">☀️</span></button>
+      <a href="index.html" class="btn btn-ghost btn-sm" style="font-size:0.8rem">← Site</a>
+      <button class="btn btn-ghost btn-sm" onclick="adminLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="admin-body">
+
+    <!-- EmailJS Setup Banner (shown if not configured) -->
+    <div class="setup-banner" id="emailjs-banner" style="display:none">
+      <div class="setup-banner-icon">⚠️</div>
+      <div>
+        <h4>Email notifications not configured</h4>
+        <p>You won't receive email alerts for new orders or contact messages. <a href="#" onclick="showSection('settings', document.querySelector('[onclick*=settings]'))">Go to Settings →</a> to connect EmailJS (free, takes 5 min).</p>
+      </div>
+      <button onclick="this.parentElement.style.display='none'" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1rem;flex-shrink:0">✕</button>
+    </div>
+
+    <!-- Overview -->
+    <div id="section-overview" class="section-panel active">
+      <div style="margin-bottom:24px">
+        <h2 style="font-size:1.4rem;margin-bottom:4px">Dashboard</h2>
+        <p style="color:var(--text-secondary);font-size:0.875rem" id="last-refresh-time"></p>
+      </div>
+      <div class="stat-cards" id="stat-cards"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+        <div>
+          <div class="table-toolbar"><h3>Recent Orders</h3><button class="btn btn-ghost btn-sm" onclick="showSection('orders',document.querySelectorAll('.admin-nav-btn')[1])">View all →</button></div>
+          <div class="data-table-wrapper" id="recent-orders-table"></div>
+        </div>
+        <div>
+          <div class="table-toolbar"><h3>Recent Messages</h3><button class="btn btn-ghost btn-sm" onclick="showSection('contacts',document.querySelectorAll('.admin-nav-btn')[3])">View all →</button></div>
+          <div class="data-table-wrapper" id="recent-contacts-table"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Orders -->
+    <div id="section-orders" class="section-panel">
+      <div class="table-toolbar">
+        <h3>All Orders</h3>
+        <div class="toolbar-right">
+          <input class="search-input" type="search" placeholder="Search orders…" oninput="filterOrders(this.value)"/>
+          <select class="filter-select" onchange="filterOrdersByStatus(this.value)">
+            <option value="">All statuses</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="pending">Pending</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <button class="btn btn-secondary btn-sm" onclick="exportCSV('orders')">⬇ Export CSV</button>
+        </div>
+      </div>
+      <div class="data-table-wrapper" id="orders-table"></div>
+    </div>
+
+    <!-- Users -->
+    <div id="section-users" class="section-panel">
+      <div class="table-toolbar">
+        <h3>Registered Users</h3>
+        <div class="toolbar-right">
+          <input class="search-input" type="search" placeholder="Search users…" oninput="filterUsers(this.value)"/>
+          <button class="btn btn-secondary btn-sm" onclick="exportCSV('users')">⬇ Export CSV</button>
+        </div>
+      </div>
+      <div class="data-table-wrapper" id="users-table"></div>
+    </div>
+
+    <!-- Contacts -->
+    <div id="section-contacts" class="section-panel">
+      <div class="table-toolbar">
+        <h3>Contact Messages</h3>
+        <div class="toolbar-right">
+          <input class="search-input" type="search" placeholder="Search messages…" oninput="filterContacts(this.value)"/>
+          <button class="btn btn-secondary btn-sm" onclick="exportCSV('contacts')">⬇ Export CSV</button>
+        </div>
+      </div>
+      <div class="data-table-wrapper" id="contacts-table"></div>
+    </div>
+
+    <!-- Settings -->
+    <div id="section-settings" class="section-panel">
+      <h3 style="margin-bottom:24px">Settings</h3>
+      <div class="settings-grid">
+
+        <!-- EmailJS Config -->
+        <div class="settings-card">
+          <h4>📧 EmailJS Configuration</h4>
+          <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:16px;line-height:1.6">
+            Connect EmailJS so you receive instant email alerts for new orders and contact messages.
+            <a href="https://www.emailjs.com" target="_blank" style="color:var(--orange)">Sign up free at emailjs.com →</a>
+          </p>
+          <div class="config-row">
+            <div class="config-label">Public Key</div>
+            <input class="config-input" id="cfg-pubkey" placeholder="e.g. abc123XYZ"/>
+          </div>
+          <div class="config-row">
+            <div class="config-label">Service ID</div>
+            <input class="config-input" id="cfg-service" placeholder="e.g. service_xxxxxxx"/>
+          </div>
+          <div class="config-row">
+            <div class="config-label">Order Template ID</div>
+            <input class="config-input" id="cfg-order-tpl" placeholder="e.g. template_xxxxxxx"/>
+          </div>
+          <div class="config-row">
+            <div class="config-label">Contact Template ID</div>
+            <input class="config-input" id="cfg-contact-tpl" placeholder="e.g. template_xxxxxxx"/>
+          </div>
+          <div class="config-row">
+            <div class="config-label">Your Email (receives notifications)</div>
+            <input class="config-input" id="cfg-email" placeholder="hello@custotm.co.zm" type="email"/>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;margin-top:4px">
+            <button class="btn btn-primary btn-sm" onclick="saveEmailConfig()">Save EmailJS Config</button>
+            <span class="config-status" id="emailjs-status"></span>
+          </div>
+        </div>
+
+        <!-- Admin Password -->
+        <div class="settings-card">
+          <h4>🔐 Change Admin Password</h4>
+          <form onsubmit="changePassword(event)" novalidate>
+            <div class="config-row">
+              <div class="config-label">Current Password</div>
+              <input class="config-input" type="password" id="pwd-current" required/>
+            </div>
+            <div class="config-row">
+              <div class="config-label">New Password (min. 8 chars)</div>
+              <input class="config-input" type="password" id="pwd-new" required/>
+            </div>
+            <div class="config-row">
+              <div class="config-label">Confirm New Password</div>
+              <input class="config-input" type="password" id="pwd-confirm" required/>
+            </div>
+            <button type="submit" class="btn btn-secondary btn-sm">Update Password</button>
+          </form>
+        </div>
+
+        <!-- Site Info -->
+        <div class="settings-card">
+          <h4>🔗 Quick Links</h4>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:0.875rem">
+            <a href="index.html" class="btn btn-secondary btn-sm" style="justify-content:flex-start;gap:8px">🏠 View Website</a>
+            <a href="studio.html" class="btn btn-secondary btn-sm" style="justify-content:flex-start;gap:8px">🎨 Design Studio</a>
+            <a href="checkout.html" class="btn btn-secondary btn-sm" style="justify-content:flex-start;gap:8px">🛍️ Checkout</a>
+            <button onclick="if(confirm('Clear ALL site data? This deletes orders, users, and settings permanently.'))clearAllData()" class="btn btn-sm" style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.3);color:var(--error);justify-content:flex-start;gap:8px">🗑 Clear All Data (danger)</button>
+          </div>
+        </div>
+
+        <!-- Data summary -->
+        <div class="settings-card">
+          <h4>📊 Data Summary</h4>
+          <div id="settings-data-summary" style="font-size:0.875rem;color:var(--text-secondary);line-height:2"></div>
+          <p style="font-size:0.78rem;color:var(--text-muted);margin-top:12px;line-height:1.5">Data is stored in this browser's localStorage. To access from another device, a backend database (Firebase or Supabase) is needed.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  // ── Hashing (same as app.js) ──
+  async function hashStr(s) {
+    const enc = new TextEncoder();
+    const buf = await crypto.subtle.digest('SHA-256', enc.encode(s + 'ctm_admin_salt_99'));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+
+  // ── Gate ──
+  const adminSession = () => sessionStorage.getItem('ctm_admin_ok') === '1';
+  const getAdminHash = () => localStorage.getItem('ctm_admin_hash');
+
+  async function gateLogin(e) {
+    e.preventDefault();
+    const pwd = document.getElementById('gate-pwd').value;
+    const stored = getAdminHash();
+    if (!stored) { UI.notify('No password set — use the setup form below', 'warning'); document.getElementById('setup-first-pwd').style.display = 'block'; return; }
+    const hash = await hashStr(pwd);
+    if (hash === stored) {
+      sessionStorage.setItem('ctm_admin_ok', '1');
+      showDashboard();
+    } else {
+      document.getElementById('gate-err').textContent = 'Incorrect password.';
+      document.getElementById('gate-err').style.display = 'block';
+    }
+  }
+
+  async function setupPassword(e) {
+    e.preventDefault();
+    const pwd = document.getElementById('setup-pwd').value;
+    if (pwd.length < 8) { UI.notify('Password must be at least 8 characters', 'warning'); return; }
+    const hash = await hashStr(pwd);
+    localStorage.setItem('ctm_admin_hash', hash);
+    sessionStorage.setItem('ctm_admin_ok', '1');
+    UI.notify('Admin password set!', 'success');
+    showDashboard();
+  }
+
+  async function changePassword(e) {
+    e.preventDefault();
+    const cur = document.getElementById('pwd-current').value;
+    const nw = document.getElementById('pwd-new').value;
+    const con = document.getElementById('pwd-confirm').value;
+    if (nw !== con) { UI.notify('Passwords do not match', 'error'); return; }
+    if (nw.length < 8) { UI.notify('New password must be at least 8 characters', 'warning'); return; }
+    const curHash = await hashStr(cur);
+    if (curHash !== getAdminHash()) { UI.notify('Current password is incorrect', 'error'); return; }
+    const newHash = await hashStr(nw);
+    localStorage.setItem('ctm_admin_hash', newHash);
+    UI.notify('Password updated successfully!', 'success');
+    e.target.reset();
+  }
+
+  function adminLogout() {
+    sessionStorage.removeItem('ctm_admin_ok');
+    window.location.reload();
+  }
+
+  function showDashboard() {
+    document.getElementById('admin-gate').style.display = 'none';
+    document.getElementById('admin-dashboard').style.display = 'block';
+    loadEmailConfig();
+    renderAll();
+    document.getElementById('last-refresh-time').textContent = 'Last refreshed: ' + new Date().toLocaleString('en-ZM');
+    if (!EmailConfig.isConfigured()) document.getElementById('emailjs-banner').style.display = 'flex';
+  }
+
+  // ── Section nav ──
+  function showSection(name, btn) {
+    document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.admin-nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('section-' + name).classList.add('active');
+    if (btn) btn.classList.add('active');
+    if (name === 'settings') renderSettings();
+  }
+
+  // ── Data helpers ──
+  function getAllOrders() {
+    const all = JSON.parse(localStorage.getItem('ctm_all_orders') || '[]');
+    // Also collect from per-user order lists
+    const users = JSON.parse(localStorage.getItem('ctm_users') || '[]');
+    const seen = new Set(all.map(o => o.id));
+    users.forEach(u => {
+      const uOrders = JSON.parse(localStorage.getItem(`ctm_orders_${u.id}`) || '[]');
+      uOrders.forEach(o => { if (!seen.has(o.id)) { all.push(o); seen.add(o.id); } });
+    });
+    // Guest orders
+    const guestOrders = JSON.parse(localStorage.getItem('ctm_orders_guest') || '[]');
+    guestOrders.forEach(o => { if (!seen.has(o.id)) { all.push(o); seen.add(o.id); } });
+    return all.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  }
+  const getAllUsers = () => JSON.parse(localStorage.getItem('ctm_users') || '[]').sort((a,b) => new Date(b.createdAt)-new Date(a.createdAt));
+  const getAllContacts = () => JSON.parse(localStorage.getItem('ctm_contacts') || '[]').sort((a,b) => new Date(b.at)-new Date(a.at));
+
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    try { return new Date(iso).toLocaleString('en-ZM', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }); }
+    catch { return iso; }
+  }
+  function fmtPrice(n) { return 'K' + (Math.round(n||0)).toLocaleString(); }
+  function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : '—'; }
+
+  // ── Render overview ──
+  function renderStats() {
+    const orders = getAllOrders();
+    const users = getAllUsers();
+    const contacts = getAllContacts();
+    const revenue = orders.reduce((s, o) => s + (o.total || 0), 0);
+    document.getElementById('stat-cards').innerHTML = `
+      <div class="stat-card"><div class="stat-card-label">Total Orders</div><div class="stat-card-value">${orders.length}</div><div class="stat-card-sub">All time</div></div>
+      <div class="stat-card"><div class="stat-card-label">Total Revenue</div><div class="stat-card-value">${fmtPrice(revenue)}</div><div class="stat-card-sub">All time (estimated)</div></div>
+      <div class="stat-card"><div class="stat-card-label">Registered Users</div><div class="stat-card-value">${users.length}</div><div class="stat-card-sub">Accounts created</div></div>
+      <div class="stat-card"><div class="stat-card-label">Messages</div><div class="stat-card-value">${contacts.length}</div><div class="stat-card-sub">Contact submissions</div></div>
+    `;
+  }
+
+  // ── Render orders table ──
+  function buildOrderRow(order, i) {
+    const customer = order.customer || {};
+    const itemCount = (order.items||[]).reduce((s, i) => s + i.quantity, 0);
+    const statusCls = { confirmed: 'status-confirmed', pending: 'status-pending', cancelled: 'status-cancelled' }[order.status] || 'status-pending';
+    return `
+      <tr>
+        <td style="font-weight:700;color:var(--orange)">${order.id || '—'}</td>
+        <td>${fmtDate(order.createdAt)}</td>
+        <td>${customer.name || '—'}</td>
+        <td><a href="tel:${customer.phone}" style="color:var(--orange)">${customer.phone || '—'}</a></td>
+        <td class="muted">${itemCount} item${itemCount !== 1?'s':''}</td>
+        <td style="font-weight:700">${fmtPrice(order.total)}</td>
+        <td>${capitalize(order.delivery || 'pickup')}</td>
+        <td><span class="status-badge ${statusCls}">● ${capitalize(order.status || 'confirmed')}</span></td>
+        <td><button class="order-expand-btn" onclick="toggleOrderDetail('detail-${i}', this)">Details</button></td>
+      </tr>
+      <tr class="order-detail-row" id="detail-${i}">
+        <td colspan="9" class="order-detail-cell">
+          <div class="order-detail-grid">
+            <div>
+              <div class="detail-block"><label>Customer Email</label><span>${customer.email || '—'}</span></div>
+              <div class="detail-block" style="margin-top:10px"><label>Payment Method</label><span>${capitalize(order.paymentMethod || '—')}</span></div>
+              <div class="detail-block" style="margin-top:10px"><label>Delivery Address</label><span>${customer.address || 'Studio pickup'}</span></div>
+            </div>
+            <div>
+              <div class="detail-block"><label>Notes</label><span>${order.notes || 'None'}</span></div>
+              <div class="detail-block" style="margin-top:10px"><label>Subtotal</label><span>${fmtPrice(order.subtotal)}</span></div>
+              <div class="detail-block" style="margin-top:10px"><label>Delivery Fee</label><span>${order.deliveryFee ? fmtPrice(order.deliveryFee) : 'Free'}</span></div>
+              <div class="detail-block" style="margin-top:10px"><label>Total</label><span style="color:var(--orange);font-weight:700">${fmtPrice(order.total)}</span></div>
+            </div>
+            <div>
+              <div class="detail-block"><label>Items Ordered</label></div>
+              <div class="items-list">
+                ${(order.items||[]).map(it => `
+                  <div class="item-row">
+                    <span style="font-size:1.1rem">${{tshirt:'👕',polo:'🧥',hoodie:'🧣'}[it.garment]||'👕'}</span>
+                    <div><div style="font-weight:600">${it.quantity}× ${it.name}</div><div style="color:var(--text-muted);font-size:0.78rem">${it.colorName||it.color} · ${it.size} · ${capitalize(it.technique||'print')}</div></div>
+                    <span style="margin-left:auto;color:var(--orange);font-weight:700">${fmtPrice(it.price*it.quantity)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </td>
+      </tr>
+    `;
+  }
+
+  function buildOrdersTable(orders, limit) {
+    if (!orders.length) return '<div class="empty-state"><div class="icon">📦</div><p>No orders yet. Orders placed through the website will appear here.</p></div>';
+    const rows = (limit ? orders.slice(0, limit) : orders).map((o, i) => buildOrderRow(o, i)).join('');
+    return `<table class="data-table"><thead><tr><th>Order ID</th><th>Date</th><th>Customer</th><th>Phone</th><th>Items</th><th>Total</th><th>Collection</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
+  function toggleOrderDetail(id, btn) {
+    const row = document.getElementById(id);
+    const open = row.classList.toggle('open');
+    btn.textContent = open ? 'Close' : 'Details';
+  }
+
+  let _ordersCache = [];
+  function renderOrdersTable(orders) {
+    _ordersCache = orders || getAllOrders();
+    document.getElementById('orders-table').innerHTML = buildOrdersTable(_ordersCache);
+  }
+  function filterOrders(q) {
+    const filtered = _ordersCache.filter(o => {
+      const s = `${o.id} ${o.customer?.name} ${o.customer?.phone} ${o.customer?.email}`.toLowerCase();
+      return s.includes(q.toLowerCase());
+    });
+    document.getElementById('orders-table').innerHTML = buildOrdersTable(filtered);
+  }
+  function filterOrdersByStatus(status) {
+    const filtered = status ? _ordersCache.filter(o => o.status === status) : _ordersCache;
+    document.getElementById('orders-table').innerHTML = buildOrdersTable(filtered);
+  }
+
+  // ── Render users table ──
+  let _usersCache = [];
+  function renderUsersTable(users) {
+    _usersCache = users || getAllUsers();
+    if (!_usersCache.length) { document.getElementById('users-table').innerHTML = '<div class="empty-state"><div class="icon">👥</div><p>No registered users yet.</p></div>'; return; }
+    const rows = _usersCache.map(u => `
+      <tr>
+        <td style="font-weight:600">${u.name}</td>
+        <td><a href="mailto:${u.email}" style="color:var(--orange)">${u.email}</a></td>
+        <td class="muted">${fmtDate(u.createdAt)}</td>
+        <td class="muted" style="font-family:monospace;font-size:0.75rem">${u.id?.slice(0,12)}…</td>
+      </tr>
+    `).join('');
+    document.getElementById('users-table').innerHTML = `<table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Registered</th><th>ID</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+  function filterUsers(q) {
+    const filtered = _usersCache.filter(u => `${u.name} ${u.email}`.toLowerCase().includes(q.toLowerCase()));
+    const rows = filtered.map(u => `<tr><td style="font-weight:600">${u.name}</td><td><a href="mailto:${u.email}" style="color:var(--orange)">${u.email}</a></td><td class="muted">${fmtDate(u.createdAt)}</td><td class="muted" style="font-family:monospace;font-size:0.75rem">${u.id?.slice(0,12)}…</td></tr>`).join('');
+    document.getElementById('users-table').innerHTML = `<table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Registered</th><th>ID</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
+  // ── Render contacts table ──
+  let _contactsCache = [];
+  function renderContactsTable(contacts) {
+    _contactsCache = contacts || getAllContacts();
+    if (!_contactsCache.length) { document.getElementById('contacts-table').innerHTML = '<div class="empty-state"><div class="icon">📨</div><p>No contact messages yet.</p></div>'; return; }
+    const rows = _contactsCache.map(c => `
+      <tr>
+        <td style="font-weight:600">${c.name}</td>
+        <td><a href="tel:${c.phone}" style="color:var(--orange)">${c.phone}</a></td>
+        <td class="muted">${capitalize(c.reason?.replace(/-/g,' ') || '—')}</td>
+        <td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${c.message}">${c.message}</td>
+        <td class="muted">${fmtDate(c.at)}</td>
+        <td><a href="https://wa.me/${(c.phone||'').replace(/\D/g,'')}" target="_blank" class="btn btn-ghost btn-sm" style="padding:5px 10px;font-size:0.75rem">WhatsApp</a></td>
+      </tr>
+    `).join('');
+    document.getElementById('contacts-table').innerHTML = `<table class="data-table"><thead><tr><th>Name</th><th>Phone</th><th>Reason</th><th>Message</th><th>Received</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+  function filterContacts(q) {
+    const filtered = _contactsCache.filter(c => `${c.name} ${c.phone} ${c.message} ${c.reason}`.toLowerCase().includes(q.toLowerCase()));
+    renderContactsTable(filtered);
+  }
+
+  // ── Render recent (overview) ──
+  function renderRecent() {
+    const orders = getAllOrders().slice(0, 5);
+    const contacts = getAllContacts().slice(0, 5);
+    document.getElementById('recent-orders-table').innerHTML = buildOrdersTable(orders, 5);
+    if (!contacts.length) { document.getElementById('recent-contacts-table').innerHTML = '<div class="empty-state"><div class="icon">📨</div><p>No messages yet.</p></div>'; return; }
+    const rows = contacts.map(c => `<tr><td style="font-weight:600">${c.name}</td><td><a href="tel:${c.phone}" style="color:var(--orange)">${c.phone}</a></td><td class="muted">${capitalize(c.reason?.replace(/-/g,' ')||'—')}</td><td class="muted">${fmtDate(c.at)}</td></tr>`).join('');
+    document.getElementById('recent-contacts-table').innerHTML = `<table class="data-table"><thead><tr><th>Name</th><th>Phone</th><th>Reason</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
+  // ── Settings ──
+  function renderSettings() {
+    const orders = getAllOrders();
+    const users = getAllUsers();
+    const contacts = getAllContacts();
+    document.getElementById('settings-data-summary').innerHTML = `
+      Orders stored: <strong>${orders.length}</strong><br/>
+      Registered users: <strong>${users.length}</strong><br/>
+      Contact messages: <strong>${contacts.length}</strong><br/>
+      Total revenue: <strong>${fmtPrice(orders.reduce((s,o)=>s+(o.total||0),0))}</strong>
+    `;
+    loadEmailConfig();
+  }
+
+  function loadEmailConfig() {
+    const cfg = JSON.parse(localStorage.getItem('ctm_emailjs_config') || '{}');
+    if (cfg.publicKey) document.getElementById('cfg-pubkey').value = cfg.publicKey;
+    if (cfg.serviceId) document.getElementById('cfg-service').value = cfg.serviceId;
+    if (cfg.orderTemplateId) document.getElementById('cfg-order-tpl').value = cfg.orderTemplateId;
+    if (cfg.contactTemplateId) document.getElementById('cfg-contact-tpl').value = cfg.contactTemplateId;
+    if (cfg.ownerEmail) document.getElementById('cfg-email').value = cfg.ownerEmail;
+    updateEmailStatus(cfg);
+  }
+
+  function saveEmailConfig() {
+    const cfg = {
+      publicKey:        document.getElementById('cfg-pubkey').value.trim(),
+      serviceId:        document.getElementById('cfg-service').value.trim(),
+      orderTemplateId:  document.getElementById('cfg-order-tpl').value.trim(),
+      contactTemplateId:document.getElementById('cfg-contact-tpl').value.trim(),
+      ownerEmail:       document.getElementById('cfg-email').value.trim(),
+    };
+    localStorage.setItem('ctm_emailjs_config', JSON.stringify(cfg));
+    // Patch app.js config at runtime
+    EmailConfig.publicKey = cfg.publicKey;
+    EmailConfig.serviceId = cfg.serviceId;
+    EmailConfig.orderTemplateId = cfg.orderTemplateId;
+    EmailConfig.contactTemplateId = cfg.contactTemplateId;
+    EmailConfig.ownerEmail = cfg.ownerEmail;
+    if (EmailConfig.isConfigured() && typeof emailjs !== 'undefined') emailjs.init(cfg.publicKey);
+    updateEmailStatus(cfg);
+    document.getElementById('emailjs-banner').style.display = 'none';
+    UI.notify('EmailJS config saved!', 'success');
+  }
+
+  function updateEmailStatus(cfg) {
+    const el = document.getElementById('emailjs-status');
+    if (!el) return;
+    const ok = cfg.publicKey && !cfg.publicKey.includes('YOUR_');
+    el.className = 'config-status ' + (ok ? 'ok' : 'missing');
+    el.textContent = ok ? '✅ Connected' : '⚠️ Not configured';
+  }
+
+  // Load saved EmailJS config into runtime on dashboard open
+  function applyStoredEmailConfig() {
+    const cfg = JSON.parse(localStorage.getItem('ctm_emailjs_config') || '{}');
+    if (cfg.publicKey) {
+      EmailConfig.publicKey = cfg.publicKey;
+      EmailConfig.serviceId = cfg.serviceId;
+      EmailConfig.orderTemplateId = cfg.orderTemplateId;
+      EmailConfig.contactTemplateId = cfg.contactTemplateId;
+      EmailConfig.ownerEmail = cfg.ownerEmail;
+    }
+  }
+
+  // ── CSV Export ──
+  function exportCSV(type) {
+    let rows, headers, filename;
+    if (type === 'orders') {
+      const data = getAllOrders();
+      headers = ['Order ID','Date','Customer','Phone','Email','Items','Subtotal','Delivery Fee','Total','Payment','Collection','Status','Notes'];
+      rows = data.map(o => [o.id, fmtDate(o.createdAt), o.customer?.name, o.customer?.phone, o.customer?.email, (o.items||[]).map(i=>`${i.quantity}x ${i.name} (${i.size})`).join('; '), o.subtotal, o.deliveryFee||0, o.total, o.paymentMethod, o.delivery, o.status, o.notes||''].map(v => `"${(v||'').toString().replace(/"/g,'""')}"`));
+      filename = 'custo-tm-orders.csv';
+    } else if (type === 'users') {
+      const data = getAllUsers();
+      headers = ['Name','Email','Registered'];
+      rows = data.map(u => [u.name, u.email, fmtDate(u.createdAt)].map(v => `"${(v||'').replace(/"/g,'""')}"`));
+      filename = 'custo-tm-users.csv';
+    } else {
+      const data = getAllContacts();
+      headers = ['Name','Phone','Reason','Message','Date'];
+      rows = data.map(c => [c.name, c.phone, c.reason, c.message, fmtDate(c.at)].map(v => `"${(v||'').replace(/"/g,'""')}"`));
+      filename = 'custo-tm-contacts.csv';
+    }
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+  }
+
+  function clearAllData() {
+    ['ctm_users','ctm_cart','ctm_all_orders','ctm_contacts','ctm_orders_guest','ctm_session'].forEach(k => localStorage.removeItem(k));
+    getAllUsers().forEach(u => localStorage.removeItem(`ctm_orders_${u.id}`));
+    UI.notify('All data cleared', 'warning');
+    renderAll();
+  }
+
+  function renderAll() {
+    renderStats();
+    renderRecent();
+    renderOrdersTable();
+    renderUsersTable();
+    renderContactsTable();
+    applyStoredEmailConfig();
+  }
+
+  // ── Boot ──
+  document.addEventListener('DOMContentLoaded', () => {
+    UI.initTheme();
+    if (!getAdminHash()) document.getElementById('setup-first-pwd').style.display = 'block';
+    if (adminSession()) showDashboard();
+  });
+</script>
+</body>
+</html>

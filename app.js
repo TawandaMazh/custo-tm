@@ -1,5 +1,63 @@
 // ── Custo TM — Shared Application Logic ──
 
+// ── EmailJS Integration ───────────────────────────────────────────────────────
+// SETUP: Fill in your EmailJS credentials below.
+// 1. Sign up at https://www.emailjs.com (free — 200 emails/month)
+// 2. Add your email provider (Gmail, Outlook, etc.)
+// 3. Create two email templates (order-notification, contact-notification)
+// 4. Replace the placeholder values below with your real credentials.
+
+const EmailConfig = {
+  publicKey:           'YOUR_EMAILJS_PUBLIC_KEY',    // Account → API Keys
+  serviceId:           'YOUR_EMAILJS_SERVICE_ID',    // Email Services → Service ID
+  orderTemplateId:     'YOUR_ORDER_TEMPLATE_ID',     // Email Templates → Template ID
+  contactTemplateId:   'YOUR_CONTACT_TEMPLATE_ID',   // Email Templates → Template ID
+  ownerEmail:          'hello@custotm.co.zm',        // Your email address
+
+  isConfigured() {
+    return !this.publicKey.includes('YOUR_');
+  },
+
+  init() {
+    if (typeof emailjs !== 'undefined' && this.isConfigured()) {
+      emailjs.init(this.publicKey);
+    }
+  },
+
+  sendOrderNotification(order) {
+    if (!this.isConfigured() || typeof emailjs === 'undefined') return;
+    const items = order.items.map(i => `${i.quantity}× ${i.name} (${i.size}, ${i.colorName||i.color}) — K${i.price*i.quantity}`).join('\n');
+    emailjs.send(this.serviceId, this.orderTemplateId, {
+      to_email:        this.ownerEmail,
+      order_id:        order.id,
+      customer_name:   order.customer?.name || 'Unknown',
+      customer_phone:  order.customer?.phone || '—',
+      customer_email:  order.customer?.email || '—',
+      items_list:      items,
+      subtotal:        `K${order.subtotal}`,
+      delivery_fee:    order.deliveryFee ? `K${order.deliveryFee}` : 'Free pickup',
+      total:           `K${order.total}`,
+      payment_method:  order.paymentMethod || '—',
+      delivery_method: order.delivery === 'delivery' ? 'Delivery' : 'Pickup',
+      delivery_address: order.customer?.address || 'Pickup from studio',
+      notes:           order.notes || 'None',
+      ordered_at:      new Date(order.createdAt).toLocaleString('en-ZM'),
+    });
+  },
+
+  sendContactNotification(data) {
+    if (!this.isConfigured() || typeof emailjs === 'undefined') return;
+    emailjs.send(this.serviceId, this.contactTemplateId, {
+      to_email:   this.ownerEmail,
+      from_name:  data.name,
+      phone:      data.phone,
+      reason:     data.reason,
+      message:    data.message,
+      sent_at:    new Date().toLocaleString('en-ZM'),
+    });
+  },
+};
+
 const CONFIG = {
   siteName: 'Custo TM',
   currency: 'K',
