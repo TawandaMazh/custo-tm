@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contact Us — Custo TM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <nav class="navbar" id="navbar"></nav>
+
+  <div class="contact-wrapper">
+    <div class="container">
+      <div style="max-width:600px;margin-bottom:56px">
+        <div class="section-badge" style="display:inline-flex;margin-bottom:14px">✦ Get In Touch</div>
+        <h1 style="margin-bottom:16px">Contact Custo TM</h1>
+        <p style="color:var(--text-secondary);font-size:1.05rem;line-height:1.7">
+          Have a question, want to book an in-person appointment, or need a bulk order quote? We'd love to hear from you. Reach out via any of the channels below.
+        </p>
+      </div>
+
+      <div class="contact-layout">
+        <!-- Info Column -->
+        <div>
+          <div class="contact-info-item fade-up">
+            <div class="contact-info-icon">📍</div>
+            <div>
+              <div class="contact-info-label">Studio Location</div>
+              <div class="contact-info-value">Cairo Road, Lusaka Central Business District<br/>Lusaka, Zambia</div>
+            </div>
+          </div>
+          <div class="contact-info-item fade-up fade-up-delay-1">
+            <div class="contact-info-icon">📞</div>
+            <div>
+              <div class="contact-info-label">Phone / WhatsApp</div>
+              <div class="contact-info-value">
+                <a href="tel:+260971234567" style="color:var(--orange)">+260 97 123 4567</a><br/>
+                <a href="https://wa.me/260971234567" style="color:var(--orange);font-size:0.85rem">Click to open WhatsApp →</a>
+              </div>
+            </div>
+          </div>
+          <div class="contact-info-item fade-up fade-up-delay-2">
+            <div class="contact-info-icon">📧</div>
+            <div>
+              <div class="contact-info-label">Email</div>
+              <div class="contact-info-value">
+                <a href="mailto:hello@custotm.co.zm" style="color:var(--orange)">hello@custotm.co.zm</a>
+              </div>
+            </div>
+          </div>
+          <div class="contact-info-item fade-up">
+            <div class="contact-info-icon">🕐</div>
+            <div>
+              <div class="contact-info-label">Studio Hours</div>
+              <div class="contact-info-value">
+                Monday – Friday: 8:00am – 6:00pm<br/>
+                Saturday: 9:00am – 4:00pm<br/>
+                Sunday: Closed
+              </div>
+            </div>
+          </div>
+          <div class="contact-info-item fade-up fade-up-delay-1">
+            <div class="contact-info-icon">📸</div>
+            <div>
+              <div class="contact-info-label">Social Media</div>
+              <div class="contact-info-value">
+                Instagram: <a href="#" style="color:var(--orange)">@custotm</a><br/>
+                Facebook: <a href="#" style="color:var(--orange)">Custo TM Zambia</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- In-Person Info -->
+          <div style="background:rgba(232,93,4,0.06);border:1px solid rgba(232,93,4,0.2);border-radius:var(--radius-lg);padding:24px;margin-top:8px" class="fade-up">
+            <h3 style="margin-bottom:12px;font-size:1rem">🧵 In-Person Garment Edits</h3>
+            <p style="color:var(--text-secondary);font-size:0.875rem;line-height:1.7;margin-bottom:12px">
+              Bring your own garment and our team will customize it right at the studio. Walk-ins are welcome — no appointment needed for small orders. For larger or complex requests, booking in advance is recommended.
+            </p>
+            <div style="font-size:0.82rem;color:var(--text-secondary);line-height:1.8">
+              ✅ No minimum order<br/>
+              ✅ Same-day service available<br/>
+              ✅ T-shirts, polos, hoodies, caps & more<br/>
+              ✅ Print and embroidery on your garment
+            </div>
+          </div>
+
+          <div class="map-placeholder fade-up" style="margin-top:0">
+            📍 Custo TM Studio<br/>
+            Cairo Road, Lusaka CBD<br/>
+            <a href="https://maps.google.com/?q=Lusaka+CBD+Cairo+Road" target="_blank" style="color:var(--orange);font-size:0.82rem;margin-top:8px;display:block">Open in Google Maps →</a>
+          </div>
+        </div>
+
+        <!-- Contact Form -->
+        <div class="fade-up">
+          <div style="background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-xl);padding:36px">
+            <h3 style="margin-bottom:6px">Send Us a Message</h3>
+            <p style="color:var(--text-secondary);font-size:0.875rem;margin-bottom:28px">We reply within 24 hours (usually much faster).</p>
+
+            <form id="contact-form" onsubmit="submitContact(event)" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">First Name *</label>
+                  <input class="form-input" type="text" id="c-fname" placeholder="John" required/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Last Name *</label>
+                  <input class="form-input" type="text" id="c-lname" placeholder="Banda" required/>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone / WhatsApp *</label>
+                <input class="form-input" type="tel" id="c-phone" placeholder="+260 97 XXX XXXX" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input class="form-input" type="email" id="c-email" placeholder="you@example.com"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Reason for Contact *</label>
+                <select class="form-select" id="c-reason" required>
+                  <option value="">Select a reason…</option>
+                  <option value="quote">Request a quote</option>
+                  <option value="inperson">Book an in-person appointment</option>
+                  <option value="bulk">Bulk order inquiry</option>
+                  <option value="order-status">Order status / follow-up</option>
+                  <option value="complaint">Issue with my order</option>
+                  <option value="other">Something else</option>
+                </select>
+              </div>
+
+              <!-- Appointment fields (shown only when booking) -->
+              <div id="appointment-fields" style="display:none">
+                <div class="form-group">
+                  <label class="form-label">Preferred Appointment Date</label>
+                  <input class="form-input" type="date" id="c-date" min="" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Preferred Time</label>
+                  <select class="form-select" id="c-time">
+                    <option value="">Select a time…</option>
+                    <option>8:00am – 10:00am</option>
+                    <option>10:00am – 12:00pm</option>
+                    <option>12:00pm – 2:00pm</option>
+                    <option>2:00pm – 4:00pm</option>
+                    <option>4:00pm – 6:00pm</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">What would you like done?</label>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+                    <label style="display:flex;align-items:center;gap:6px;font-size:0.82rem;color:var(--text-secondary);cursor:pointer"><input type="checkbox" value="print" style="accent-color:var(--orange)"/> Print</label>
+                    <label style="display:flex;align-items:center;gap:6px;font-size:0.82rem;color:var(--text-secondary);cursor:pointer"><input type="checkbox" value="embroidery" style="accent-color:var(--orange)"/> Embroidery</label>
+                    <label style="display:flex;align-items:center;gap:6px;font-size:0.82rem;color:var(--text-secondary);cursor:pointer"><input type="checkbox" value="own-garment" style="accent-color:var(--orange)"/> I'll bring my own garment</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Message *</label>
+                <textarea class="form-textarea" id="c-message" placeholder="Tell us more about your request…" required></textarea>
+              </div>
+
+              <div class="form-group" style="margin-bottom:24px">
+                <div class="checkbox-row">
+                  <input type="checkbox" id="c-terms" required/>
+                  <label for="c-terms">I agree to the <a href="terms.html" target="_blank">Terms & Conditions</a> and <a href="privacy.html" target="_blank">Privacy Policy</a></label>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width:100%;padding:14px" id="contact-btn">
+                <span id="contact-btn-text">Send Message →</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>© 2024 Custo TM · Lusaka, Zambia 🇿🇲</p>
+        <div style="display:flex;gap:16px">
+          <a href="terms.html" style="color:var(--text-muted);font-size:0.82rem">Terms</a>
+          <a href="privacy.html" style="color:var(--text-muted);font-size:0.82rem">Privacy</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    // Set min date for appointment to today
+    const dateInput = document.getElementById('c-date');
+    if (dateInput) { const today = new Date().toISOString().split('T')[0]; dateInput.min = today; }
+
+    document.getElementById('c-reason')?.addEventListener('change', function() {
+      document.getElementById('appointment-fields').style.display = this.value === 'inperson' ? 'block' : 'none';
+    });
+
+    async function submitContact(e) {
+      e.preventDefault();
+      const fname = document.getElementById('c-fname').value.trim();
+      const lname = document.getElementById('c-lname').value.trim();
+      const phone = document.getElementById('c-phone').value.trim();
+      const reason = document.getElementById('c-reason').value;
+      const message = document.getElementById('c-message').value.trim();
+      const terms = document.getElementById('c-terms').checked;
+
+      if (!fname || !lname) { UI.notify('Please enter your full name', 'warning'); return; }
+      if (!phone) { UI.notify('Please enter your phone number', 'warning'); return; }
+      if (!reason) { UI.notify('Please select a reason for contact', 'warning'); return; }
+      if (!message) { UI.notify('Please enter your message', 'warning'); return; }
+      if (!terms) { UI.notify('Please agree to the terms', 'warning'); return; }
+
+      const btn = document.getElementById('contact-btn');
+      const txt = document.getElementById('contact-btn-text');
+      btn.disabled = true; txt.textContent = 'Sending…';
+
+      // Save locally (in a real app this would POST to a server)
+      const submissions = JSON.parse(localStorage.getItem('ctm_contacts') || '[]');
+      submissions.push({ name: `${fname} ${lname}`, phone, reason, message, at: new Date().toISOString() });
+      localStorage.setItem('ctm_contacts', JSON.stringify(submissions));
+
+      await new Promise(r => setTimeout(r, 1200));
+
+      document.getElementById('contact-form').innerHTML = `
+        <div style="text-align:center;padding:40px 0">
+          <div style="font-size:3.5rem;margin-bottom:16px">✅</div>
+          <h3 style="margin-bottom:10px">Message Sent!</h3>
+          <p style="color:var(--text-secondary);line-height:1.7">Thank you, ${fname}! We'll get back to you via WhatsApp or email within 24 hours.<br/><br/>For urgent matters: <a href="https://wa.me/260971234567" style="color:var(--orange)">WhatsApp us now</a></p>
+        </div>
+      `;
+      UI.notify('Message sent successfully!', 'success', 4000);
+    }
+  </script>
+</body>
+</html>

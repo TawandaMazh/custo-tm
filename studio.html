@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Design Studio — Custo TM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <!-- Fabric.js for canvas manipulation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+  <style>
+    body { overflow: hidden; }
+    .studio-topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: var(--nav-height);
+      background: rgba(8,8,8,0.95); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-color); z-index: 1000;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 20px;
+    }
+    [data-theme="light"] .studio-topbar { background: rgba(245,245,245,0.95); }
+    .studio-layout { margin-top: var(--nav-height); height: calc(100vh - var(--nav-height)); }
+    .studio-canvas-area { background: #111; background-image: repeating-linear-gradient(0deg,transparent,transparent 23px,rgba(255,255,255,0.03) 24px), repeating-linear-gradient(90deg,transparent,transparent 23px,rgba(255,255,255,0.03) 24px); }
+    [data-theme="light"] .studio-canvas-area { background: #e8e8e8; background-image: repeating-linear-gradient(0deg,transparent,transparent 23px,rgba(0,0,0,0.05) 24px), repeating-linear-gradient(90deg,transparent,transparent 23px,rgba(0,0,0,0.05) 24px); }
+    .studio-sidebar, .studio-panel { height: calc(100vh - var(--nav-height)); }
+    #garment-display { position: relative; }
+    #garment-svg-wrapper { position: absolute; pointer-events: none; z-index: 0; display: flex; align-items: center; justify-content: center; }
+    .studio-topbar-logo { font-size: 1.2rem; font-weight: 900; }
+    .print-type-selector { display: flex; gap: 6px; }
+    .print-type-btn {
+      flex: 1; padding: 8px 6px; background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: var(--radius); text-align: center; cursor: pointer; transition: var(--transition);
+      font-size: 0.75rem; font-weight: 600; color: var(--text-secondary);
+    }
+    .print-type-btn.active { border-color: var(--orange); color: var(--orange); background: rgba(232,93,4,0.06); }
+    .range-slider { width: 100%; accent-color: var(--orange); }
+    .canvas-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .canvas-action-btn {
+      flex: 1; min-width: 80px; padding: 8px 6px; background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: var(--radius); cursor: pointer; transition: var(--transition); font-size: 0.75rem;
+      font-weight: 600; color: var(--text-secondary); display: flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .canvas-action-btn:hover { border-color: var(--border-hover); color: var(--text-primary); }
+    .canvas-action-btn.danger:hover { border-color: var(--error); color: var(--error); }
+    .text-style-row { display: flex; gap: 6px; margin-top: 8px; }
+    .text-style-btn {
+      width: 32px; height: 32px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+      background: var(--bg-card); color: var(--text-secondary); cursor: pointer; transition: var(--transition);
+      display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700;
+    }
+    .text-style-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+    .auth-prompt {
+      position: absolute; inset: 0; background: rgba(8,8,8,0.85); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; z-index: 100; flex-direction: column;
+      text-align: center; padding: 24px;
+    }
+    .auth-prompt h3 { margin: 16px 0 8px; font-size: 1.3rem; }
+    .auth-prompt p { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 24px; max-width: 320px; }
+    @media (max-width: 900px) {
+      body { overflow: auto; }
+      .studio-layout { height: auto; }
+      .studio-sidebar, .studio-panel { height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Studio Top Bar -->
+  <div class="studio-topbar">
+    <a href="index.html" class="studio-topbar-logo">Custo<span class="logo-accent">TM</span></a>
+    <div style="display:flex;align-items:center;gap:8px;font-size:0.875rem;color:var(--text-secondary)">
+      <span>🎨 Design Studio</span>
+      <span id="studio-unsaved" style="display:none;color:var(--warning);font-size:0.78rem">● unsaved</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="theme-toggle" onclick="UI.toggleTheme()"><span class="theme-icon">☀️</span></button>
+      <a href="checkout.html" class="btn btn-ghost btn-icon cart-btn" style="font-size:1rem">🛍️<span class="cart-badge" style="display:none"></span></a>
+      <button class="btn btn-primary btn-sm" onclick="Studio.addToCart()">Add to Cart →</button>
+    </div>
+  </div>
+
+  <div class="studio-layout">
+    <!-- Left Sidebar: Tools -->
+    <div class="studio-sidebar">
+
+      <!-- Garment Type -->
+      <div class="studio-section">
+        <div class="studio-section-title">Garment</div>
+        <div class="garment-type-selector" style="flex-direction:column;gap:6px">
+          <div style="display:flex;gap:6px">
+            <button class="garment-type-btn active" data-garment="tshirt" onclick="Studio.setGarment('tshirt',this)">
+              <span class="g-icon">👕</span>T-Shirt
+            </button>
+            <button class="garment-type-btn" data-garment="polo" onclick="Studio.setGarment('polo',this)">
+              <span class="g-icon">🧥</span>Polo
+            </button>
+            <button class="garment-type-btn" data-garment="hoodie" onclick="Studio.setGarment('hoodie',this)">
+              <span class="g-icon">🧣</span>Hoodie
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- View Toggle -->
+      <div class="studio-section">
+        <div class="studio-section-title">View</div>
+        <div class="view-toggle">
+          <button class="view-toggle-btn active" data-view="front" onclick="Studio.setView('front',this)">Front</button>
+          <button class="view-toggle-btn" data-view="back" onclick="Studio.setView('back',this)">Back</button>
+        </div>
+      </div>
+
+      <!-- Garment Color -->
+      <div class="studio-section">
+        <div class="studio-section-title">Garment Colour</div>
+        <div class="color-swatches" id="garment-colors">
+          <div class="color-swatch active" data-color="#ffffff" style="background:#ffffff;border-color:#ccc" onclick="Studio.setColor('#ffffff',this)" title="White"></div>
+          <div class="color-swatch" data-color="#000000" style="background:#000000" onclick="Studio.setColor('#000000',this)" title="Black"></div>
+          <div class="color-swatch" data-color="#1a1a2e" style="background:#1a1a2e" onclick="Studio.setColor('#1a1a2e',this)" title="Navy"></div>
+          <div class="color-swatch" data-color="#E85D04" style="background:#E85D04" onclick="Studio.setColor('#E85D04',this)" title="Orange"></div>
+          <div class="color-swatch" data-color="#2d6a4f" style="background:#2d6a4f" onclick="Studio.setColor('#2d6a4f',this)" title="Green"></div>
+          <div class="color-swatch" data-color="#9b2226" style="background:#9b2226" onclick="Studio.setColor('#9b2226',this)" title="Red"></div>
+          <div class="color-swatch" data-color="#6a4c93" style="background:#6a4c93" onclick="Studio.setColor('#6a4c93',this)" title="Purple"></div>
+          <div class="color-swatch" data-color="#d4a017" style="background:#d4a017" onclick="Studio.setColor('#d4a017',this)" title="Gold"></div>
+          <div class="color-swatch" data-color="#457b9d" style="background:#457b9d" onclick="Studio.setColor('#457b9d',this)" title="Sky Blue"></div>
+          <div class="color-swatch" data-color="#6b6b6b" style="background:#6b6b6b" onclick="Studio.setColor('#6b6b6b',this)" title="Grey"></div>
+        </div>
+      </div>
+
+      <!-- Print Type -->
+      <div class="studio-section">
+        <div class="studio-section-title">Technique</div>
+        <div class="print-type-selector">
+          <button class="print-type-btn active" data-type="print" onclick="Studio.setTechnique('print',this)">🖨️ Print</button>
+          <button class="print-type-btn" data-type="embroidery" onclick="Studio.setTechnique('embroidery',this)">🧵 Embroidery</button>
+        </div>
+      </div>
+
+      <!-- Add Text -->
+      <div class="studio-section">
+        <div class="studio-section-title">Add Text</div>
+        <div class="form-group" style="margin-bottom:8px">
+          <input class="form-input" type="text" id="text-input" placeholder="Type your text…" style="font-size:0.85rem;padding:9px 12px"/>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <select class="form-select" id="font-select" style="font-size:0.8rem;padding:7px 10px;flex:1">
+            <option value="Arial">Arial</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Impact">Impact</option>
+            <option value="Courier New">Courier New</option>
+            <option value="Verdana">Verdana</option>
+            <option value="Times New Roman">Times New Roman</option>
+          </select>
+          <input type="color" id="text-color" value="#000000" style="width:38px;height:38px;border:1px solid var(--border-color);border-radius:var(--radius-sm);cursor:pointer;background:none;padding:2px" title="Text colour"/>
+        </div>
+        <div class="text-style-row">
+          <button class="text-style-btn" id="btn-bold" onclick="Studio.toggleStyle('fontWeight','bold','normal',this)" title="Bold"><b>B</b></button>
+          <button class="text-style-btn" id="btn-italic" onclick="Studio.toggleStyle('fontStyle','italic','normal',this)" title="Italic"><i>I</i></button>
+          <button class="text-style-btn" id="btn-upper" onclick="Studio.toggleUppercase(this)" title="Uppercase">AA</button>
+        </div>
+        <div style="margin-top:10px">
+          <div class="studio-section-title" style="margin-bottom:6px">Font size</div>
+          <input type="range" class="range-slider" id="font-size" min="12" max="80" value="32" oninput="Studio.updateFontSize(this.value)"/>
+        </div>
+        <button class="btn btn-primary btn-sm" style="width:100%;margin-top:10px" onclick="Studio.addText()">＋ Add Text</button>
+      </div>
+
+      <!-- Upload Image -->
+      <div class="studio-section">
+        <div class="studio-section-title">Upload Image / Logo</div>
+        <label class="upload-area">
+          <input type="file" accept="image/*" onchange="Studio.uploadImage(this)"/>
+          <div style="font-size:2rem;margin-bottom:8px">📁</div>
+          <div style="font-size:0.82rem;font-weight:600;margin-bottom:4px">Click to upload</div>
+          <div style="font-size:0.72rem;color:var(--text-muted)">PNG, JPG, SVG accepted</div>
+        </label>
+      </div>
+
+      <!-- Canvas Actions -->
+      <div class="studio-section">
+        <div class="studio-section-title">Canvas</div>
+        <div class="canvas-actions">
+          <button class="canvas-action-btn" onclick="Studio.deleteSelected()" title="Delete selected">🗑 Delete</button>
+          <button class="canvas-action-btn" onclick="Studio.bringForward()" title="Bring forward">⬆ Front</button>
+          <button class="canvas-action-btn" onclick="Studio.sendBackward()" title="Send backward">⬇ Back</button>
+          <button class="canvas-action-btn danger" onclick="Studio.clearCanvas()" title="Clear all">✕ Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Canvas Area -->
+    <div class="studio-canvas-area" id="canvas-area">
+      <div id="garment-display">
+        <div id="garment-svg-wrapper"></div>
+        <div id="canvas-container">
+          <canvas id="design-canvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Size, Qty, Price, Order -->
+    <div class="studio-panel">
+      <div class="studio-section">
+        <div class="studio-section-title">Size</div>
+        <div class="size-selector" id="size-selector">
+          <button class="size-btn" onclick="Studio.setSize('XS',this)">XS</button>
+          <button class="size-btn active" onclick="Studio.setSize('S',this)">S</button>
+          <button class="size-btn" onclick="Studio.setSize('M',this)">M</button>
+          <button class="size-btn" onclick="Studio.setSize('L',this)">L</button>
+          <button class="size-btn" onclick="Studio.setSize('XL',this)">XL</button>
+          <button class="size-btn" onclick="Studio.setSize('XXL',this)">XXL</button>
+        </div>
+        <p style="font-size:0.75rem;color:var(--text-muted);margin-top:8px">Sizes are standard. Contact us if you need a custom fit.</p>
+      </div>
+
+      <div class="studio-section">
+        <div class="studio-section-title">Quantity</div>
+        <div class="qty-control">
+          <button class="qty-btn" id="qty-minus" onclick="Studio.changeQty(-1)">−</button>
+          <span class="qty-value" id="qty-value">1</span>
+          <button class="qty-btn" id="qty-plus" onclick="Studio.changeQty(1)">+</button>
+        </div>
+        <p style="font-size:0.75rem;color:var(--text-muted);margin-top:8px">Ordering 10+? <a href="contact.html" style="color:var(--orange)">Contact for bulk pricing</a></p>
+      </div>
+
+      <div class="studio-section">
+        <div class="studio-price-box">
+          <div class="studio-price-label">Total Price</div>
+          <div class="studio-price" id="studio-price">K250</div>
+          <div class="studio-price-label" id="studio-price-desc">1× T-Shirt (Print)</div>
+        </div>
+        <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:14px;line-height:1.5">
+          + K50 delivery fee. Free pickup from our Lusaka studio.
+        </div>
+        <button class="btn btn-primary" style="width:100%;padding:14px;font-size:0.95rem;margin-bottom:10px" onclick="Studio.addToCart()">
+          🛍️ Add to Cart
+        </button>
+        <button class="btn btn-secondary" style="width:100%;padding:12px;font-size:0.85rem" onclick="Studio.saveDesign()">
+          💾 Save Design
+        </button>
+      </div>
+
+      <div class="studio-section">
+        <div class="studio-section-title">Current Design Info</div>
+        <div style="background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius);padding:14px;font-size:0.8rem;color:var(--text-secondary);line-height:1.8">
+          <div>Garment: <span id="info-garment" style="color:var(--text-primary);font-weight:600">T-Shirt</span></div>
+          <div>Colour: <span id="info-color" style="font-weight:600">White</span></div>
+          <div>Size: <span id="info-size" style="color:var(--text-primary);font-weight:600">S</span></div>
+          <div>Technique: <span id="info-technique" style="color:var(--text-primary);font-weight:600">Print</span></div>
+          <div>View: <span id="info-view" style="color:var(--text-primary);font-weight:600">Front</span></div>
+          <div>Objects: <span id="info-objects" style="color:var(--text-primary);font-weight:600">0</span></div>
+        </div>
+      </div>
+
+      <div class="studio-section">
+        <div class="studio-section-title">Tips</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);line-height:1.7">
+          💡 Click an object on the canvas to select and move it.<br/>
+          💡 Use the handles to resize and rotate.<br/>
+          💡 PNG with transparent background works best.<br/>
+          💡 Use high-resolution images for best print quality.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    const GARMENT_SVGS = {
+      tshirt: (color) => `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" width="320" height="auto">
+        <defs><filter id="gs"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="rgba(0,0,0,0.35)"/></filter></defs>
+        <g filter="url(#gs)">
+          <path class="garment-body" d="M45 12 L80 5 C82 5 84 8 86 13 C88 18 91 23 100 23 C109 23 112 18 114 13 C116 8 118 5 120 5 L155 12 L190 55 L165 68 L162 205 L38 205 L35 68 L10 55 Z" fill="${color}" stroke="rgba(0,0,0,0.2)" stroke-width="1.5"/>
+          <path d="M86 13 C88 18 91 23 100 23 C109 23 112 18 114 13" fill="none" stroke="rgba(0,0,0,0.08)" stroke-width="1.5"/>
+        </g>
+      </svg>`,
+      polo: (color) => `<svg viewBox="0 0 200 225" xmlns="http://www.w3.org/2000/svg" width="320" height="auto">
+        <defs><filter id="gp"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="rgba(0,0,0,0.35)"/></filter></defs>
+        <g filter="url(#gp)">
+          <path class="garment-body" d="M45 12 L80 5 C82 5 88 10 90 18 L92 28 L100 33 L108 28 L110 18 C112 10 118 5 120 5 L155 12 L190 55 L165 68 L162 212 L38 212 L35 68 L10 55 Z" fill="${color}" stroke="rgba(0,0,0,0.2)" stroke-width="1.5"/>
+          <path d="M80 5 C82 5 88 10 90 18 L92 28 L100 20 L100 5 Z" fill="${darken(color)}" stroke="rgba(0,0,0,0.2)" stroke-width="1"/>
+          <path d="M120 5 C118 5 112 10 110 18 L108 28 L100 20 L100 5 Z" fill="${darken(color)}" stroke="rgba(0,0,0,0.2)" stroke-width="1"/>
+          <line x1="100" y1="30" x2="100" y2="62" stroke="rgba(0,0,0,0.15)" stroke-width="1.5"/>
+          <circle cx="100" cy="38" r="2.5" fill="rgba(0,0,0,0.2)"/><circle cx="100" cy="50" r="2.5" fill="rgba(0,0,0,0.2)"/>
+        </g>
+      </svg>`,
+      hoodie: (color) => `<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" width="320" height="auto">
+        <defs><filter id="gh"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="rgba(0,0,0,0.35)"/></filter></defs>
+        <g filter="url(#gh)">
+          <path class="garment-body" d="M55 40 C38 30 28 12 38 2 C46 -6 57 6 64 18 C70 12 80 7 100 7 C120 7 130 12 136 18 C143 6 154 -6 162 2 C172 12 162 30 145 40 L148 56 L100 61 L52 56 Z" fill="${darken(color,20)}" stroke="rgba(0,0,0,0.2)" stroke-width="1.5"/>
+          <path class="garment-body" d="M52 56 L148 56 L165 70 L185 70 L185 130 L162 130 L162 222 L38 222 L38 130 L15 130 L15 70 L35 70 Z" fill="${color}" stroke="rgba(0,0,0,0.2)" stroke-width="1.5"/>
+          <line x1="95" y1="61" x2="90" y2="96" stroke="rgba(0,0,0,0.2)" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="105" y1="61" x2="110" y2="96" stroke="rgba(0,0,0,0.2)" stroke-width="1.8" stroke-linecap="round"/>
+          <rect x="62" y="162" width="76" height="45" rx="8" fill="rgba(0,0,0,0.07)" stroke="rgba(0,0,0,0.2)" stroke-width="1.5"/>
+        </g>
+      </svg>`,
+    };
+
+    function darken(hex, amt = 15) {
+      if (!hex || hex.length < 7) return hex;
+      let r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+      r = Math.max(0,r-amt); g = Math.max(0,g-amt); b = Math.max(0,b-amt);
+      return '#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('');
+    }
+
+    const COLOR_NAMES = {
+      '#ffffff':'White','#000000':'Black','#1a1a2e':'Navy','#E85D04':'Orange',
+      '#2d6a4f':'Green','#9b2226':'Red','#6a4c93':'Purple','#d4a017':'Gold',
+      '#457b9d':'Sky Blue','#6b6b6b':'Grey'
+    };
+    const BASE_PRICES = { tshirt: 250, polo: 380, hoodie: 480 };
+    const TECHNIQUE_ADDON = { print: 0, embroidery: 80 };
+    const GARMENT_NAMES = { tshirt: 'T-Shirt', polo: 'Polo', hoodie: 'Hoodie' };
+
+    const Studio = {
+      fc: null,
+      garment: 'tshirt',
+      color: '#ffffff',
+      size: 'S',
+      technique: 'print',
+      view: 'front',
+      qty: 1,
+      uppercase: false,
+
+      init() {
+        // Read URL params
+        const p = new URLSearchParams(window.location.search);
+        if (p.get('garment')) {
+          this.garment = p.get('garment');
+          document.querySelector(`[data-garment="${this.garment}"]`)?.classList.add('active');
+          document.querySelectorAll('.garment-type-btn').forEach(b => { if (b.dataset.garment !== this.garment) b.classList.remove('active'); });
+        }
+
+        // Setup Fabric canvas
+        const canvasSize = { w: 300, h: 380 };
+        this.fc = new fabric.Canvas('design-canvas', {
+          width: canvasSize.w, height: canvasSize.h, backgroundColor: 'transparent', selection: true,
+        });
+
+        // Position canvas container centered on garment
+        const cnt = document.getElementById('canvas-container');
+        cnt.style.position = 'absolute';
+        cnt.style.top = '50%'; cnt.style.left = '50%';
+        cnt.style.transform = 'translate(-50%, -50%)';
+        cnt.style.zIndex = '1';
+
+        const wrapper = document.getElementById('garment-svg-wrapper');
+        wrapper.style.position = 'absolute';
+        wrapper.style.inset = '0';
+
+        const disp = document.getElementById('garment-display');
+        disp.style.position = 'relative';
+        disp.style.width = '440px'; disp.style.height = '520px';
+        disp.style.display = 'flex'; disp.style.alignItems = 'center'; disp.style.justifyContent = 'center';
+
+        this.renderGarment();
+        this.updatePrice();
+
+        this.fc.on('object:added', () => this.onChange());
+        this.fc.on('object:removed', () => this.onChange());
+        this.fc.on('object:modified', () => this.onChange());
+      },
+
+      onChange() {
+        document.getElementById('info-objects').textContent = this.fc.getObjects().length;
+        document.getElementById('studio-unsaved').style.display = 'inline';
+      },
+
+      renderGarment() {
+        const wrapper = document.getElementById('garment-svg-wrapper');
+        wrapper.innerHTML = GARMENT_SVGS[this.garment]?.(this.color) || '';
+        this.updateInfo();
+      },
+
+      setGarment(g, btn) {
+        document.querySelectorAll('.garment-type-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.garment = g;
+        this.renderGarment(); this.updatePrice();
+      },
+
+      setColor(c, btn) {
+        document.querySelectorAll('.color-swatch').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.color = c;
+        this.renderGarment();
+      },
+
+      setSize(s, btn) {
+        document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.size = s;
+        this.updateInfo();
+      },
+
+      setTechnique(t, btn) {
+        document.querySelectorAll('.print-type-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.technique = t;
+        this.updatePrice(); this.updateInfo();
+      },
+
+      setView(v, btn) {
+        document.querySelectorAll('.view-toggle-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.view = v;
+        document.getElementById('info-view').textContent = v.charAt(0).toUpperCase() + v.slice(1);
+      },
+
+      changeQty(delta) {
+        this.qty = Math.max(1, Math.min(999, this.qty + delta));
+        document.getElementById('qty-value').textContent = this.qty;
+        this.updatePrice();
+      },
+
+      updatePrice() {
+        const base = BASE_PRICES[this.garment] || 250;
+        const addon = TECHNIQUE_ADDON[this.technique] || 0;
+        const total = (base + addon) * this.qty;
+        document.getElementById('studio-price').textContent = UI.formatPrice(total);
+        document.getElementById('studio-price-desc').textContent = `${this.qty}× ${GARMENT_NAMES[this.garment]} (${this.technique.charAt(0).toUpperCase()+this.technique.slice(1)})`;
+      },
+
+      updateInfo() {
+        document.getElementById('info-garment').textContent = GARMENT_NAMES[this.garment];
+        document.getElementById('info-color').textContent = COLOR_NAMES[this.color] || this.color;
+        document.getElementById('info-size').textContent = this.size;
+        document.getElementById('info-technique').textContent = this.technique.charAt(0).toUpperCase()+this.technique.slice(1);
+      },
+
+      addText() {
+        let txt = document.getElementById('text-input').value.trim();
+        if (!txt) { UI.notify('Please enter some text first', 'warning'); return; }
+        if (this.uppercase) txt = txt.toUpperCase();
+        const font = document.getElementById('font-select').value;
+        const color = document.getElementById('text-color').value;
+        const size = parseInt(document.getElementById('font-size').value) || 32;
+        const obj = new fabric.Text(txt, {
+          left: 150, top: 190, fontFamily: font, fontSize: size, fill: color,
+          fontWeight: document.getElementById('btn-bold').classList.contains('active') ? 'bold' : 'normal',
+          fontStyle: document.getElementById('btn-italic').classList.contains('active') ? 'italic' : 'normal',
+          originX: 'center', originY: 'center', selectable: true,
+        });
+        this.fc.add(obj); this.fc.setActiveObject(obj); this.fc.renderAll();
+        document.getElementById('text-input').value = '';
+        UI.notify('Text added! Drag to reposition.', 'success');
+      },
+
+      toggleStyle(prop, on, off, btn) {
+        btn.classList.toggle('active');
+        const active = this.fc.getActiveObject();
+        if (active && active.type === 'text') {
+          active.set(prop, btn.classList.contains('active') ? on : off);
+          this.fc.renderAll();
+        }
+      },
+
+      toggleUppercase(btn) {
+        btn.classList.toggle('active');
+        this.uppercase = btn.classList.contains('active');
+      },
+
+      updateFontSize(val) {
+        const active = this.fc.getActiveObject();
+        if (active && active.type === 'text') { active.set('fontSize', parseInt(val)); this.fc.renderAll(); }
+      },
+
+      uploadImage(input) {
+        const file = input.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) { UI.notify('Please upload an image file (PNG, JPG, SVG)', 'error'); return; }
+        if (file.size > 10 * 1024 * 1024) { UI.notify('Image is too large. Max 10MB.', 'error'); return; }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          fabric.Image.fromURL(e.target.result, (img) => {
+            const maxSz = 160;
+            const scale = Math.min(maxSz / img.width, maxSz / img.height, 1);
+            img.scale(scale).set({ left: 150, top: 190, originX: 'center', originY: 'center', selectable: true });
+            this.fc.add(img); this.fc.setActiveObject(img); this.fc.renderAll();
+            UI.notify('Image added! Drag and resize freely.', 'success');
+          });
+        };
+        reader.readAsDataURL(file);
+        input.value = '';
+      },
+
+      deleteSelected() {
+        const o = this.fc.getActiveObject();
+        if (o) { this.fc.remove(o); this.fc.renderAll(); UI.notify('Object removed', 'info', 1500); }
+        else UI.notify('Select an object to delete', 'warning');
+      },
+
+      bringForward() { const o = this.fc.getActiveObject(); if (o) { this.fc.bringForward(o); this.fc.renderAll(); } },
+      sendBackward() { const o = this.fc.getActiveObject(); if (o) { this.fc.sendBackwards(o); this.fc.renderAll(); } },
+
+      clearCanvas() {
+        if (this.fc.getObjects().length === 0) return;
+        if (confirm('Clear all objects from the canvas?')) { this.fc.clear(); this.fc.renderAll(); }
+      },
+
+      saveDesign() {
+        const data = { garment: this.garment, color: this.color, size: this.size, technique: this.technique, canvas: this.fc.toJSON() };
+        localStorage.setItem('ctm_saved_design', JSON.stringify(data));
+        document.getElementById('studio-unsaved').style.display = 'none';
+        UI.notify('Design saved locally!', 'success');
+      },
+
+      addToCart() {
+        if (!Auth.requireAuth()) return;
+        if (this.fc.getObjects().length === 0) { UI.notify('Add a design to the canvas first', 'warning'); return; }
+        const dataUrl = this.fc.toDataURL({ format: 'png', quality: 0.85 });
+        const base = BASE_PRICES[this.garment];
+        const addon = TECHNIQUE_ADDON[this.technique] || 0;
+        Cart.add({
+          id: `${this.garment}-${this.color}-${this.size}-${this.technique}`,
+          name: `Custom ${GARMENT_NAMES[this.garment]}`,
+          garment: this.garment,
+          color: this.color, colorName: COLOR_NAMES[this.color] || this.color,
+          size: this.size, technique: this.technique,
+          price: base + addon, quantity: this.qty,
+          thumbnail: dataUrl,
+        });
+        document.getElementById('studio-unsaved').style.display = 'none';
+        UI.notify(`${GARMENT_NAMES[this.garment]} added to cart!`, 'success');
+        UI.initNavbar();
+      },
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      Studio.init();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login / Sign Up — Custo TM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <style>
+    .auth-bg {
+      position: fixed; inset: 0; z-index: -1;
+      background: radial-gradient(ellipse at 50% -10%, rgba(232,93,4,0.12) 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 80%, rgba(232,93,4,0.05) 0%, transparent 50%);
+    }
+    .auth-back { position: fixed; top: 20px; left: 24px; z-index: 100; }
+    .password-strength-text { font-size: 0.75rem; font-weight: 600; margin-top: 4px; }
+    .strength-weak { color: var(--error); }
+    .strength-medium { color: var(--warning); }
+    .strength-strong { color: var(--success); }
+  </style>
+</head>
+<body>
+  <div class="auth-bg"></div>
+  <div class="auth-back">
+    <a href="index.html" class="btn btn-ghost btn-sm">← Back</a>
+  </div>
+  <nav class="navbar" id="navbar"></nav>
+
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="logo-text">Custo<span class="logo-accent">TM</span><sup style="font-size:0.65rem;color:var(--text-muted)">®</sup></div>
+        <p>Custom garments, made for you</p>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" id="tab-login" onclick="switchTab('login')" role="tab" aria-selected="true">Login</button>
+        <button class="auth-tab" id="tab-signup" onclick="switchTab('signup')" role="tab" aria-selected="false">Sign Up</button>
+      </div>
+
+      <!-- Login Form -->
+      <form class="auth-form active" id="form-login" onsubmit="handleLogin(event)" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="login-email">Email Address</label>
+          <input class="form-input" type="email" id="login-email" placeholder="you@example.com" autocomplete="email" required/>
+          <div class="form-error" id="login-email-err" style="display:none"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password</label>
+          <div class="input-password-wrapper">
+            <input class="form-input" type="password" id="login-password" placeholder="Your password" autocomplete="current-password" required/>
+            <button type="button" class="password-toggle" onclick="togglePwd('login-password', this)">👁</button>
+          </div>
+          <div class="form-error" id="login-pwd-err" style="display:none"></div>
+        </div>
+        <div style="text-align:right;margin-bottom:20px">
+          <a href="#" style="font-size:0.82rem;color:var(--orange)">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:13px" id="login-btn">
+          <span id="login-btn-text">Sign In</span>
+        </button>
+        <div class="auth-divider">or</div>
+        <p style="text-align:center;font-size:0.85rem;color:var(--text-secondary)">
+          Don't have an account? <a href="#" onclick="switchTab('signup')" style="color:var(--orange);font-weight:600">Sign up free</a>
+        </p>
+      </form>
+
+      <!-- Signup Form -->
+      <form class="auth-form" id="form-signup" onsubmit="handleSignup(event)" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="signup-name">Full Name</label>
+          <input class="form-input" type="text" id="signup-name" placeholder="John Banda" autocomplete="name" required/>
+          <div class="form-error" id="signup-name-err" style="display:none"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="signup-email">Email Address</label>
+          <input class="form-input" type="email" id="signup-email" placeholder="you@example.com" autocomplete="email" required/>
+          <div class="form-error" id="signup-email-err" style="display:none"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="signup-phone">Phone Number (optional)</label>
+          <input class="form-input" type="tel" id="signup-phone" placeholder="+260 97 XXX XXXX" autocomplete="tel"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="signup-password">Password</label>
+          <div class="input-password-wrapper">
+            <input class="form-input" type="password" id="signup-password" placeholder="Min. 8 characters" autocomplete="new-password" oninput="checkStrength(this.value)" required/>
+            <button type="button" class="password-toggle" onclick="togglePwd('signup-password', this)">👁</button>
+          </div>
+          <div class="password-strength" id="strength-bars">
+            <div class="strength-bar" id="sb1"></div>
+            <div class="strength-bar" id="sb2"></div>
+            <div class="strength-bar" id="sb3"></div>
+            <div class="strength-bar" id="sb4"></div>
+          </div>
+          <div class="password-strength-text" id="strength-text"></div>
+          <div class="form-error" id="signup-pwd-err" style="display:none"></div>
+        </div>
+        <div class="form-group" style="margin-bottom:20px">
+          <div class="checkbox-row">
+            <input type="checkbox" id="terms-check" required/>
+            <label for="terms-check">I agree to the <a href="terms.html" target="_blank">Terms & Conditions</a> and <a href="privacy.html" target="_blank">Privacy Policy</a></label>
+          </div>
+          <div class="form-error" id="terms-err" style="display:none"></div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:13px" id="signup-btn">
+          <span id="signup-btn-text">Create Account</span>
+        </button>
+        <div class="auth-divider">or</div>
+        <p style="text-align:center;font-size:0.85rem;color:var(--text-secondary)">
+          Already have an account? <a href="#" onclick="switchTab('login')" style="color:var(--orange);font-weight:600">Sign in</a>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Redirect if already logged in
+    if (Auth.isLoggedIn()) {
+      const params = new URLSearchParams(window.location.search);
+      window.location.href = params.get('redirect') || 'index.html';
+    }
+
+    // Check URL params to open correct tab
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tab') === 'signup') {
+      document.addEventListener('DOMContentLoaded', () => switchTab('signup'));
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+      document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+      document.getElementById('form-login').classList.toggle('active', tab === 'login');
+      document.getElementById('form-signup').classList.toggle('active', tab === 'signup');
+    }
+
+    function togglePwd(id, btn) {
+      const inp = document.getElementById(id);
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.textContent = show ? '🙈' : '👁';
+    }
+
+    function showErr(id, msg) {
+      const el = document.getElementById(id);
+      if (el) { el.textContent = msg; el.style.display = msg ? 'block' : 'none'; }
+    }
+    function clearErrs(...ids) { ids.forEach(id => showErr(id, '')); }
+
+    function checkStrength(pwd) {
+      let score = 0;
+      if (pwd.length >= 8) score++;
+      if (/[A-Z]/.test(pwd)) score++;
+      if (/[0-9]/.test(pwd)) score++;
+      if (/[^A-Za-z0-9]/.test(pwd)) score++;
+      const bars = ['sb1','sb2','sb3','sb4'];
+      const cls = ['','weak','medium','medium','strong'];
+      bars.forEach((id, i) => {
+        const b = document.getElementById(id);
+        b.className = 'strength-bar';
+        if (i < score) b.classList.add(cls[score]);
+      });
+      const txt = document.getElementById('strength-text');
+      const labels = ['','Too weak','Fair','Good','Strong'];
+      const tcls = ['','strength-weak','strength-medium','strength-medium','strength-strong'];
+      txt.textContent = pwd.length ? labels[score] : '';
+      txt.className = 'password-strength-text ' + (tcls[score] || '');
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      clearErrs('login-email-err','login-pwd-err');
+      const email = document.getElementById('login-email').value;
+      const pwd = document.getElementById('login-password').value;
+      const btn = document.getElementById('login-btn');
+      const txt = document.getElementById('login-btn-text');
+      btn.disabled = true; txt.textContent = 'Signing in…';
+      try {
+        await Auth.login(email, pwd);
+        txt.textContent = 'Success! Redirecting…';
+        const redirect = new URLSearchParams(window.location.search).get('redirect');
+        setTimeout(() => { window.location.href = redirect || 'index.html'; }, 700);
+      } catch (err) {
+        btn.disabled = false; txt.textContent = 'Sign In';
+        const msg = err.message || 'Login failed';
+        if (msg.toLowerCase().includes('password')) showErr('login-pwd-err', msg);
+        else showErr('login-email-err', msg);
+        UI.notify(msg, 'error');
+      }
+    }
+
+    async function handleSignup(e) {
+      e.preventDefault();
+      clearErrs('signup-name-err','signup-email-err','signup-pwd-err','terms-err');
+      const name = document.getElementById('signup-name').value;
+      const email = document.getElementById('signup-email').value;
+      const pwd = document.getElementById('signup-password').value;
+      const terms = document.getElementById('terms-check').checked;
+      if (!terms) { showErr('terms-err', 'You must agree to the terms to create an account.'); return; }
+      const btn = document.getElementById('signup-btn');
+      const txt = document.getElementById('signup-btn-text');
+      btn.disabled = true; txt.textContent = 'Creating account…';
+      try {
+        await Auth.register(name, email, pwd);
+        txt.textContent = 'Account created! Redirecting…';
+        const redirect = new URLSearchParams(window.location.search).get('redirect');
+        setTimeout(() => { window.location.href = redirect || 'index.html'; }, 700);
+      } catch (err) {
+        btn.disabled = false; txt.textContent = 'Create Account';
+        const msg = err.message || 'Registration failed';
+        if (msg.toLowerCase().includes('email')) showErr('signup-email-err', msg);
+        else if (msg.toLowerCase().includes('password')) showErr('signup-pwd-err', msg);
+        else if (msg.toLowerCase().includes('name')) showErr('signup-name-err', msg);
+        else showErr('signup-email-err', msg);
+        UI.notify(msg, 'error');
+      }
+    }
+  </script>
+</body>
+</html>

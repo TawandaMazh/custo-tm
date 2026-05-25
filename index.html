@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Custo TM — Custom Garment Printing & Embroidery | Lusaka, Zambia</title>
+  <meta name="description" content="Design your perfect t-shirt, polo, or hoodie with Custo TM. Custom printing and embroidery in Lusaka, Zambia. Upload your design and bring it to life."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <style>
+    /* Page-specific additions */
+    .brand-bar {
+      background: var(--orange); padding: 10px 0; text-align: center;
+      font-size: 0.82rem; font-weight: 600; letter-spacing: 0.02em;
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1001;
+    }
+    .navbar { top: 40px; }
+    .hero { padding-top: calc(var(--nav-height) + 40px); }
+    .testimonial-slider { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 24px; }
+    .inperson-banner {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center;
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl); padding: 56px 64px;
+    }
+    .inperson-banner .badge-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .badge-pill {
+      padding: 4px 12px; background: rgba(232,93,4,0.1); border: 1px solid rgba(232,93,4,0.2);
+      border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 600; color: var(--orange);
+    }
+    .inperson-visual {
+      height: 340px; background: linear-gradient(135deg, rgba(232,93,4,0.08) 0%, rgba(232,93,4,0.02) 100%);
+      border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center;
+      font-size: 7rem; border: 1px solid rgba(232,93,4,0.15);
+    }
+    @media (max-width: 768px) {
+      .inperson-banner { grid-template-columns: 1fr; padding: 32px; }
+      .inperson-visual { height: 180px; font-size: 4rem; }
+      .brand-bar { display: none; }
+      .navbar { top: 0; }
+      .hero { padding-top: var(--nav-height); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Bar -->
+  <div class="brand-bar">
+    🇿🇲 &nbsp; Proudly based in Lusaka, Zambia &nbsp;·&nbsp; Free pickup for orders over K500 &nbsp;·&nbsp; <a href="contact.html" style="color:#fff;text-decoration:underline">Contact Us</a>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar"></nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <canvas id="hero-canvas"></canvas>
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span>🟢</span> Open for orders · Lusaka, Zambia
+      </div>
+      <h1 class="hero-title">
+        Wear Your <span class="hero-accent">Identity</span><br/>On Every Stitch
+      </h1>
+      <p class="hero-subtitle">
+        Custom printing and embroidery on t-shirts, polos, and hoodies. Design online or visit us in person — made right here in Lusaka.
+      </p>
+      <div class="hero-actions">
+        <a href="studio.html" class="btn btn-primary btn-lg">
+          🎨 Start Designing
+        </a>
+        <a href="contact.html" class="btn btn-secondary btn-lg">
+          📞 Book In-Person
+        </a>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <span></span>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section style="padding:0;background:var(--bg-secondary);">
+    <div class="container">
+      <div class="stats-row">
+        <div class="stat fade-up">
+          <div class="stat-value">500+</div>
+          <div class="stat-label">Happy Customers</div>
+        </div>
+        <div class="stat fade-up fade-up-delay-1">
+          <div class="stat-value">3</div>
+          <div class="stat-label">Garment Types</div>
+        </div>
+        <div class="stat fade-up fade-up-delay-2">
+          <div class="stat-value">48h</div>
+          <div class="stat-label">Avg. Turnaround</div>
+        </div>
+        <div class="stat fade-up fade-up-delay-3">
+          <div class="stat-value">100%</div>
+          <div class="stat-label">Satisfaction Guaranteed</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section id="services">
+    <div class="container">
+      <div class="section-header fade-up">
+        <div class="section-badge">✦ What We Do</div>
+        <h2 class="section-title">Custom Garment Services</h2>
+        <p class="section-subtitle">From sharp embroidery to vibrant full-colour prints — we handle it all with precision.</p>
+      </div>
+      <div class="grid-3">
+        <div class="feature-card fade-up">
+          <div class="feature-icon">🖨️</div>
+          <h3 class="feature-title">Print Customization</h3>
+          <p class="feature-desc">Vibrant, high-quality prints directly onto your garment. Perfect for logos, artwork, photos, and bold graphics. DTF and screen printing available.</p>
+        </div>
+        <div class="feature-card fade-up fade-up-delay-1">
+          <div class="feature-icon">🧵</div>
+          <h3 class="feature-title">Embroidery</h3>
+          <p class="feature-desc">Premium thread embroidery that gives your brand a professional, textured look. Ideal for polos, caps, and corporate uniforms.</p>
+        </div>
+        <div class="feature-card fade-up fade-up-delay-2">
+          <div class="feature-icon">👕</div>
+          <h3 class="feature-title">In-Person Garment Edits</h3>
+          <p class="feature-desc">Bring your own garment and our team will customize it right there. Walk-in welcome at our Lusaka studio — no minimum order needed.</p>
+        </div>
+        <div class="feature-card fade-up">
+          <div class="feature-icon">🎨</div>
+          <h3 class="feature-title">Online Design Studio</h3>
+          <p class="feature-desc">Use our built-in studio to upload artwork, add text, position your design exactly where you want it, and preview before ordering.</p>
+        </div>
+        <div class="feature-card fade-up fade-up-delay-1">
+          <div class="feature-icon">📦</div>
+          <h3 class="feature-title">Bulk Orders</h3>
+          <p class="feature-desc">Need uniforms for your team or event? We handle bulk orders with competitive pricing. Contact us for a custom quote.</p>
+        </div>
+        <div class="feature-card fade-up fade-up-delay-2">
+          <div class="feature-icon">⚡</div>
+          <h3 class="feature-title">Express Turnaround</h3>
+          <p class="feature-desc">Rush order? We offer express 24-hour turnaround on select items. Perfect for last-minute events, gifts, or urgent corporate needs.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Garments -->
+  <section style="background:var(--bg-secondary);">
+    <div class="container">
+      <div class="section-header fade-up">
+        <div class="section-badge">✦ Products</div>
+        <h2 class="section-title">Choose Your Garment</h2>
+        <p class="section-subtitle">Premium quality garments, ready for your personal touch.</p>
+      </div>
+      <div class="garment-cards">
+        <a href="studio.html?garment=tshirt" class="garment-card fade-up" style="text-decoration:none;color:inherit">
+          <div class="garment-preview">
+            <svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+              <defs><filter id="s1"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="rgba(232,93,4,0.4)"/></filter></defs>
+              <g filter="url(#s1)">
+                <path d="M45 12 L80 5 C82 5 84 8 86 13 C88 18 91 23 100 23 C109 23 112 18 114 13 C116 8 118 5 120 5 L155 12 L190 55 L165 68 L162 205 L38 205 L35 68 L10 55 Z" fill="#E85D04" stroke="rgba(0,0,0,0.2)" stroke-width="1.5"/>
+              </g>
+            </svg>
+          </div>
+          <div class="garment-info">
+            <div class="garment-name">Custom T-Shirt</div>
+            <div class="garment-meta">
+              <span class="garment-price">From K250</span>
+              <span class="garment-tag">Print / Embroidery</span>
+            </div>
+          </div>
+        </a>
+        <a href="studio.html?garment=polo" class="garment-card fade-up fade-up-delay-1" style="text-decoration:none;color:inherit">
+          <div class="garment-preview">
+            <svg viewBox="0 0 200 225" xmlns="http://www.w3.org/2000/svg">
+              <defs><filter id="s2"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="rgba(232,93,4,0.4)"/></filter></defs>
+              <g filter="url(#s2)">
+                <path d="M45 12 L80 5 C82 5 88 10 90 18 L92 28 L100 33 L108 28 L110 18 C112 10 118 5 120 5 L155 12 L190 55 L165 68 L162 212 L38 212 L35 68 L10 55 Z" fill="#1a1a2e" stroke="rgba(232,93,4,0.6)" stroke-width="1.5"/>
+                <path d="M80 5 C82 5 88 10 90 18 L92 28 L100 20 L100 5 Z" fill="#0f0f20" stroke="rgba(232,93,4,0.5)" stroke-width="1"/>
+                <path d="M120 5 C118 5 112 10 110 18 L108 28 L100 20 L100 5 Z" fill="#0f0f20" stroke="rgba(232,93,4,0.5)" stroke-width="1"/>
+                <line x1="100" y1="30" x2="100" y2="62" stroke="rgba(232,93,4,0.4)" stroke-width="1.5"/>
+                <circle cx="100" cy="38" r="2.5" fill="rgba(232,93,4,0.6)"/>
+                <circle cx="100" cy="50" r="2.5" fill="rgba(232,93,4,0.6)"/>
+              </g>
+            </svg>
+          </div>
+          <div class="garment-info">
+            <div class="garment-name">Custom Polo Shirt</div>
+            <div class="garment-meta">
+              <span class="garment-price">From K380</span>
+              <span class="garment-tag">Print / Embroidery</span>
+            </div>
+          </div>
+        </a>
+        <a href="studio.html?garment=hoodie" class="garment-card fade-up fade-up-delay-2" style="text-decoration:none;color:inherit">
+          <div class="garment-preview">
+            <svg viewBox="0 0 200 235" xmlns="http://www.w3.org/2000/svg">
+              <defs><filter id="s3"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="rgba(232,93,4,0.4)"/></filter></defs>
+              <g filter="url(#s3)">
+                <path d="M55 40 C38 30 28 10 38 0 C46 -8 57 5 65 18 C70 12 80 6 100 6 C120 6 130 12 135 18 C143 5 154 -8 162 0 C172 10 162 30 145 40 L148 55 L100 60 L52 55 Z" fill="#2d2d2d" stroke="rgba(232,93,4,0.3)" stroke-width="1.5"/>
+                <path d="M52 55 L148 55 L165 68 L185 68 L185 128 L162 128 L162 220 L38 220 L38 128 L15 128 L15 68 L35 68 Z" fill="#2d2d2d" stroke="rgba(232,93,4,0.3)" stroke-width="1.5"/>
+                <line x1="95" y1="60" x2="90" y2="96" stroke="rgba(232,93,4,0.5)" stroke-width="2" stroke-linecap="round"/>
+                <line x1="105" y1="60" x2="110" y2="96" stroke="rgba(232,93,4,0.5)" stroke-width="2" stroke-linecap="round"/>
+                <rect x="62" y="160" width="76" height="46" rx="8" fill="none" stroke="rgba(232,93,4,0.4)" stroke-width="1.5"/>
+              </g>
+            </svg>
+          </div>
+          <div class="garment-info">
+            <div class="garment-name">Custom Hoodie</div>
+            <div class="garment-meta">
+              <span class="garment-price">From K480</span>
+              <span class="garment-tag">Print / Embroidery</span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section>
+    <div class="container">
+      <div class="section-header fade-up">
+        <div class="section-badge">✦ Process</div>
+        <h2 class="section-title">How It Works</h2>
+        <p class="section-subtitle">From idea to wearable art in four simple steps.</p>
+      </div>
+      <div class="steps-grid fade-up">
+        <div class="step">
+          <div class="step-number">1</div>
+          <h4 class="step-title">Choose Your Garment</h4>
+          <p class="step-desc">Pick a t-shirt, polo, or hoodie. Select your colour, size, and quantity.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <h4 class="step-title">Add Your Design</h4>
+          <p class="step-desc">Upload an image or add text in our online studio. Position it exactly where you want.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <h4 class="step-title">Place Your Order</h4>
+          <p class="step-desc">Review your design, fill in your details, and confirm your order. We accept mobile money.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">4</div>
+          <h4 class="step-title">Collect or Deliver</h4>
+          <p class="step-desc">Pick up from our Lusaka studio or arrange delivery. Ready in as little as 48 hours.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- In-Person Section -->
+  <section style="background:var(--bg-secondary);">
+    <div class="container">
+      <div class="inperson-banner fade-up">
+        <div>
+          <div class="badge-row">
+            <span class="badge-pill">🏪 Walk-ins Welcome</span>
+            <span class="badge-pill">No Minimum Order</span>
+            <span class="badge-pill">Mon – Sat: 8am – 6pm</span>
+          </div>
+          <h2 style="margin-bottom:16px">Visit Us for In-Person Garment Edits</h2>
+          <p style="color:var(--text-secondary);line-height:1.8;margin-bottom:28px">
+            Already have a garment you love? Bring it in and our skilled team will add custom prints or embroidery on the spot. No online order needed — just walk in to our studio in Lusaka.
+          </p>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:28px">
+            <div style="display:flex;gap:10px;align-items:center;font-size:0.9rem;color:var(--text-secondary)">
+              📍 <span>Cairo Road, Lusaka Central Business District</span>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;font-size:0.9rem;color:var(--text-secondary)">
+              📞 <a href="tel:+260971234567" style="color:var(--orange)">+260 97 123 4567</a>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;font-size:0.9rem;color:var(--text-secondary)">
+              💬 <a href="https://wa.me/260971234567" style="color:var(--orange)">WhatsApp us</a>
+            </div>
+          </div>
+          <a href="contact.html" class="btn btn-primary btn-lg">Book an Appointment →</a>
+        </div>
+        <div class="inperson-visual">🧵</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section>
+    <div class="container">
+      <div class="section-header fade-up">
+        <div class="section-badge">✦ Reviews</div>
+        <h2 class="section-title">What Customers Are Saying</h2>
+        <p class="section-subtitle">Real feedback from real customers across Lusaka.</p>
+      </div>
+      <div class="testimonial-slider">
+        <div class="testimonial-card fade-up">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">"I ordered 30 custom polos for our company event and they turned out absolutely perfect. The embroidery quality is top-notch and the turnaround was faster than expected."</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">CM</div>
+            <div>
+              <div class="testimonial-name">Chanda Mwale</div>
+              <div class="testimonial-role">Marketing Director, Lusaka</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card fade-up fade-up-delay-1">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">"I uploaded my logo and the print came out crisp and vibrant. The online studio is really easy to use. Will definitely be ordering again for my next event."</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">TN</div>
+            <div>
+              <div class="testimonial-name">Thandeka Nkosi</div>
+              <div class="testimonial-role">Small Business Owner, Lusaka</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card fade-up fade-up-delay-2">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">"Brought my own hoodie for an in-person edit and the team was incredibly professional. They added the design exactly where I wanted it. Great service!"</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">MK</div>
+            <div>
+              <div class="testimonial-name">Mulenga Kapasa</div>
+              <div class="testimonial-role">Student, UNZA</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="fade-up">
+        <div class="section-badge" style="display:inline-flex">✦ Get Started</div>
+        <h2 style="margin:16px 0 12px">Ready to Wear Your Design?</h2>
+        <p style="color:var(--text-secondary);max-width:480px;margin:0 auto 36px">
+          Launch our studio, choose your garment, add your design, and order in minutes. It's that simple.
+        </p>
+        <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+          <a href="studio.html" class="btn btn-primary btn-lg">Open Design Studio →</a>
+          <a href="auth.html?tab=signup" class="btn btn-secondary btn-lg">Create Free Account</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">Custo<span class="logo-accent">TM</span><sup style="font-size:0.6rem;color:var(--text-muted)">®</sup></div>
+          <p>Custom printing and embroidery for t-shirts, polos, and hoodies. Proudly based in Lusaka, Zambia since 2022.</p>
+          <div class="footer-social">
+            <a href="#" class="social-btn" title="Instagram">📸</a>
+            <a href="#" class="social-btn" title="Facebook">👥</a>
+            <a href="https://wa.me/260971234567" class="social-btn" title="WhatsApp">💬</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-heading">Navigate</div>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="studio.html">Design Studio</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="checkout.html">Cart</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-heading">Services</div>
+          <ul class="footer-links">
+            <li><a href="studio.html?garment=tshirt">Custom T-Shirts</a></li>
+            <li><a href="studio.html?garment=polo">Custom Polos</a></li>
+            <li><a href="studio.html?garment=hoodie">Custom Hoodies</a></li>
+            <li><a href="contact.html">In-Person Edits</a></li>
+            <li><a href="contact.html">Bulk Orders</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-heading">Legal</div>
+          <ul class="footer-links">
+            <li><a href="terms.html">Terms & Conditions</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="terms.html#returns">Return Policy</a></li>
+            <li><a href="terms.html#ip">IP & Copyright</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2024 Custo TM. All rights reserved. Registered in Lusaka, Zambia.</p>
+        <p>Made with ❤️ in Zambia 🇿🇲</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    HeroAnim.start('hero-canvas');
+  </script>
+</body>
+</html>
